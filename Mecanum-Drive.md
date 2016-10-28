@@ -65,3 +65,10 @@ The direction is the hardest part, and this involves a little trigonometry. We a
             }
         }
     }
+
+# Example
+Since *some* among us can't figure it out exactly, here's what it will look like when you call it. This assumes you've created a `VelRobot` object inside an `Opmode` class.
+
+    robot.setMovement( VelRobot.mecDirection(this.gamepad),
+        VelRobot.mecSpeed(this.gamepad),
+        VelRobot.mecSpin(this.gamepad));
