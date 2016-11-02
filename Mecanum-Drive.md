@@ -17,10 +17,10 @@ This records a multiplier for each motor, a ratio telling us how fast that motor
 
 The problem with this method is that the multiplier values range from -2:2, where the actual motor settings can only go from -1:1. So, we have to normalize the multipliers. We need to keep the ratio from one multiplier to another, but they all can't go over 1 in either direction. The way we handle this is by dividing each multiplier by the absolute value of the largest multiplier. Then, the largest number will have a magnitude of 1, and all the numbers will maintain the same ratio with each other.
 
-    double largest = multipliers[0];
+    double largest = abs(multipliers[0]);
     for (int i = 1; i < 4; i++) {
-        if (multipliers[i] > largest)
-            largest = multipliers[i];
+        if (abs(multipliers[i]) > largest)
+            largest = abs(multipliers[i]);
     }
 
     for (int i = 0; i < 4; i++) {
@@ -34,20 +34,20 @@ The joystick needs to be able to provide us with three values: a direction (in r
 
 The rotation speed is the simplest one; we simply take the x component of the right stick, which ranges from -1:1, exactly what we need. There is nothing special there.
 
-    public static double mecSpin(Gamepad pad) {
+    public static double mecSpinFromJoystick(Gamepad pad) {
         return (double) pad.right_stick_x;
     }
 
 For the movement speed, we have a similarly easy time. If we assume that the joystick value will never be more than one unit away from the center, we can use the Pythagorean theorem to determine the movement speed. The speed result will always be positive, since we square both the x and y values.
 
-    public static double mecSpeed(Gamepad pad) {
+    public static double mecSpeedFromJoystick(Gamepad pad) {
         return Math.sqrt((pad.left_stick_y * pad.left_stick_y)
                 + (pad.left_stick_x * pad.left_stick_x));
     }
 
 The direction is the hardest part, and this involves a little trigonometry. We are given the x and y coordinates of our joystick, and we must figure out what angle those coordinates are pointing to (on our assumed unit circle). We can use the inverse tangent function to do this for us, but that function will return a value between 45 and -45 degrees, which excludes half of the possible angles. So, we've got a little bit of logic built in that will determine what quadrant our angle should be in, and adds the value needed to correct it. Everything in radians, of course.
 
-    public static double mecDirection(Gamepad pad) {
+    public static double mecDirectionFromJoystick(Gamepad pad) {
         double x = pad.left_stick_x;
         double y = -pad.left_stick_y;   // The Y stick is inverted
 
@@ -69,6 +69,6 @@ The direction is the hardest part, and this involves a little trigonometry. We a
 # Example
 Since *some* among us can't figure it out exactly, here's what it will look like when you call it. This assumes you've created a `VelRobot` object inside an `Opmode` class.
 
-    robot.setMovement( VelRobot.mecDirection(this.gamepad),
-        VelRobot.mecSpeed(this.gamepad),
-        VelRobot.mecSpin(this.gamepad));
+    robot.setMovement( VelRobot.mecDirectionFromJoystick(this.gamepad),
+        VelRobot.mecSpeedFromJoystick(this.gamepad),
+        VelRobot.mecSpinFromJoystick(this.gamepad));
