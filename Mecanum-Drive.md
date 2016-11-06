@@ -1,6 +1,9 @@
 # Mecanum Drive
 This year, our robot is using a mecanum drive system. In mecanum drive, the robot has four wheels with rollers on them, where the rollers are angled at 45 degrees. This allows the robot to move in any direction, as well as rotate. We think this drive system will give us an advantage in this year's game.
 
+## Reason for this method
+You may be wondering: "Why did you take this complicated math-ey route of controlling your motors? Isn't there a much simpler way of getting values for each motor that doesn't involve all this math?" The answer is yes, there is a much easier way. However, the way our code works has one advantage: by separating out the direction, we can change the direction coming from the joysticks based on some other input. So, for example, we could add a gyroscope to our robot and make it so that the joysticks are locked to the orientation of the *field*, rather than to the robot. Meaning, pushing the stick forward made the robot move away from the driver, not necessarily forward relative to itself. We're not even sure if we're going to use this feature, but it's pretty nifty to have nonetheless. And since we've abstracted away the joysticks themselves, it makes the robot much easier to move in autonomous as well.
+
 # How it works
 ## Inside the robot
 Our system is based off of a document written by Ian McInerny of FRC team 2022, which you can read [here](http://thinktank.wpi.edu/resources/346/ControllingMecanumDrive.pdf). The code for controlling the wheels is found in `com.powerstackers.velocity.common.VelRobot`.
@@ -9,9 +12,9 @@ The `setMovement()` method is where all the magic happens. The concept is to use
 
     double multipliers[] = new double[4];
     multipliers[0] = (speed * Math.sin(angle + (Math.PI/4))) + rotation;
-    multipliers[1] = (speed * Math.cos(angle + (Math.PI/4))) - rotation;
-    multipliers[2] = (speed * Math.cos(angle + (Math.PI/4))) + rotation;
-    multipliers[3] = (speed * Math.sin(angle + (Math.PI/4))) - rotation;
+    multipliers[1] = (speed * Math.cos(angle + (Math.PI/4))) + rotation;
+    multipliers[2] = (speed * -Math.cos(angle + (Math.PI/4))) + rotation;
+    multipliers[3] = (speed * -Math.sin(angle + (Math.PI/4))) + rotation;
 
 This records a multiplier for each motor, a ratio telling us how fast that motor should be spinning. They are calculated by taking the x or y component of the movement vector (direction and speed together) and assigning part of the vector to each motor.
 
